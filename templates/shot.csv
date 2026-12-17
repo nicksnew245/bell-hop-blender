@@ -1,0 +1,11 @@
+first_frame,last_frame,intention,pose_or_prop,eyes,contact_or_clearance,sound,visual_test
+1,11,expectation,wind up,closed,air,wood notes,one visible target
+12,20,aim,arc to button,closed,leave a gap,sweep,tip approaches from above
+21,25,press,move button,closed,tip on button,tap and click,no sliding
+26,35,notice,settle,open at 32,tip stays planted,decay,read the failure
+36,43,withdraw,wrist leads,look at prop,button remains down,squeak,release reads clearly
+44,51,wait,still,hold,air,quiet then spring,give the viewer time
+52,60,reversal,open palm,track bell,avoid face,whistle,see liftoff
+61,71,anticipate,duck,track bell,check hairline,air,protect the arc
+72,84,impact,recoil,blink,rim on hair,ding,compression then settle
+85,96,understand,hold,look up,rim stays seated,chirp,allow a laugh
