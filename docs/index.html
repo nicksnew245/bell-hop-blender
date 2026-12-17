@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bell Hop · Frame study</title>
+<style>
+:root{--ink:#2b1b33;--accent:#ac2d2a;--muted:#655964;--line:#d9cdbd;--bg:#fcf6e9}
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:22px 4vw}
+header,footer,.meta,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-bottom:15px;border-bottom:1px solid var(--line)}
+small,output,.code{font:700 12px/1.45 monospace;letter-spacing:.08em;color:var(--accent)}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.045em;margin:0;line-height:1}
+h1{font-size:clamp(48px,6vw,84px);font-style:italic}
+h2{font-size:clamp(29px,3vw,42px);margin:15px 0 18px}
+button{font:600 14px system-ui;background:none;border:1px solid var(--line);color:inherit;padding:10px 14px;border-radius:24px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#f6dfbd}
+button:focus-visible,input:focus-visible{outline:3px solid #128382;outline-offset:2px}
+#play{background:var(--ink);color:white;min-width:82px}
+#stage{border-radius:14px;aspect-ratio:16/9;width:100%;background-color:#fabe73;background-image:url(study.jpg);background-size:800% 1200%;box-shadow:0 4px 0 var(--ink)}
+figure{margin:0;min-width:0}
+article{display:grid;grid-template-columns:2.1fr 1fr;gap:3vw;margin:28px 0}
+p{margin:12px 0;color:var(--muted)}
+#exercise{border-left:3px solid #dc613f;padding-left:15px}
+#seek{accent-color:var(--accent);width:100%;margin:21px 0 12px}
+#beats{display:flex;gap:7px;flex-wrap:wrap;padding:15px 0}
+#beats button{font-size:13px}
+#beats b{padding-right:7px;font:600 12px monospace}
+#beats button.current{background:var(--accent);color:white;border-color:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:17px;padding:20px 0;color:var(--muted);font-size:14px}
+a{color:#036460}
+@media(max-width:800px){article{grid-template-columns:1fr}aside{min-height:220px}button{padding:9px 12px}}
+</style>
+<main>
+<header><small>THE ANIMATION WORKSHOP &nbsp; / &nbsp; 01</small><a href="../film/Bell-Hop.mp4">Watch the film with sound ↗</a></header>
+<div class="meta" style="margin-top:24px"><h1>Bell Hop</h1><small>96 FRAMES &nbsp; · &nbsp; 24 FPS &nbsp; · &nbsp; 4 SEC</small></div>
+<article><figure>
+<div id="stage" role="img" aria-label="A hotel clerk presses a brass bell that jumps onto their head."></div>
+<input id="seek" type="range" min="1" max="96" value="1" aria-label="Choose a frame">
+<nav><button id="play">Play</button><button id="prev" aria-label="Previous frame">−1</button><button id="next" aria-label="Next frame">+1</button><button id="slow" aria-pressed="false">½ speed</button><output id="position">001 / 096</output></nav>
+</figure>
+<aside><small id="span"></small><h2 id="title"></h2><p id="note"></p><p id="exercise"></p></aside></article>
+<small>JUMP TO A BEAT</small><div id="beats"></div>
+<footer><span>Silent study · Use ← → to step. Space plays or pauses.</span><a href="../film/Bell-Hop.blend" download>Get the Blender scene</a></footer>
+<noscript>Enable JavaScript to scrub the frames, or use the movie link above.</noscript>
+</main>
+<script>
+const beats = [
+ [1,"Wind-up","One finger, one target.","The wrist rises first. The extended finger draws a curved path toward the only thing on the counter that can move.","Cover the clerk’s face. Can you still guess what the hand will do?"],
+ [12,"Aim","Turn the wrist.","Watch the turn from an upward point to a downward hook. The elbow stays low enough to leave the face readable.","Compare 12 and 19. Trace the fingertip in the air, then trace the cuff."],
+ [21,"Contact","Pin the fingertip.","From 21 through 35 the tip and button share a position. The button descends 13 drawing units. The rest of the body has room to keep moving.","Step from 21 to 25. The tip travels 39 pixels in the full HD image."],
+ [36,"Peel","Leave the button down.","The wrist lifts, then the hand turns away. The button stays stuck. That mismatch is the first clue.","Keep your eyes on the button. When would you expect the sound?"],
+ [44,"Wait","Let the silence work.","The still pose gives the audience time to notice what went wrong. A constant idle bounce would compete with that thought.","Skip the wait by jumping straight to 52. Does the surprise feel different?"],
+ [52,"Launch","Switch the drawing.","The spring releases first. At 53 the curved index becomes an open, startled hand. The clerk pulls down out of the bell’s path.","Step between 52 and 53. A sharp pose change can be clearer than a half-open hand."],
+ [61,"Flight","Protect the arc.","The rim rolls, the eyes follow and the clerk ducks. The bell slows vertically near the top while its horizontal travel continues.","Watch the gap above the hair. Imagine the rim passing through the head two frames early."],
+ [72,"Landing","Hit once, settle twice.","The body compresses on the ding. The bell moves with the head and tips slightly as the clerk springs back.","Compare 72, 76 and 80. Find the largest recoil, then the smaller correction."],
+ [85,"Payoff","Move only the eyes.","The gaze flips up to the unexpected hat. Everything else holds. The audience gets the last beat.","Try ending before this look. The action is complete, but does the joke feel complete?"]
+];
+const $=id=>document.getElementById(id);
+let f=1, speed=1, playing=false, start=0, base=1, active=-1, loopId=0;
+function show(frame){
+ f=Math.max(1,Math.min(96,frame));
+ $('stage').style.backgroundPosition=((f-1)%8)*100/7+'% '+Math.floor((f-1)/8)*100/11+'%';
+ $('seek').value=f;
+ $('position').textContent=String(f).padStart(3,'0')+' / 096';
+ const i=beats.filter(b=>b[0]<=f).length-1;
+ if(i===active)return;
+ active=i;
+ const [first,name,title,note,exercise]=beats[i];
+ const last=i===beats.length-1 ? 96 : beats[i+1][0]-1;
+ $('span').textContent='FRAMES '+first+'–'+last+'  /  '+name.toUpperCase();
+ $('title').textContent=title;
+ $('note').textContent=note;
+ $('exercise').textContent=exercise;
+ [...$('beats').children].forEach((btn,j)=>btn.classList.toggle('current',i===j));
+}
+function stop(){playing=false;cancelAnimationFrame(loopId);$('play').textContent='Play'}
+function go(n){stop();show(n)}
+function advance(t){
+ if(!playing)return;
+ const next=base+Math.floor(Math.max(0,t-start)*24*speed/1000);
+ if(next>96){go(96);return}
+ show(next);
+ loopId=requestAnimationFrame(advance);
+}
+function toggle(){
+ if(playing){stop();return}
+ if(f===96)show(1);
+ playing=true;start=performance.now();base=f;
+ $('play').textContent='Pause';loopId=requestAnimationFrame(advance);
+}
+for(const [n,name] of beats){
+ const btn=document.createElement('button');
+ btn.innerHTML='<b>'+n+'</b>'+name;
+ btn.onclick=()=>go(n);$('beats').append(btn);
+}
+$('slow').onclick=()=>{base=f;start=performance.now();speed=speed===1 ? .5 : 1;$('slow').setAttribute('aria-pressed',String(speed===.5))};
+$('seek').oninput=e=>go(Number(e.target.value));
+$('prev').onclick=()=>go(f-1);
+$('next').onclick=()=>go(f+1);
+$('play').onclick=toggle;
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;
+ if(e.code==='ArrowRight')go(f+1);
+ if(e.code==='ArrowLeft')go(f-1);
+ if(e.code==='Space' && e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+});
+show(1);
+</script></html>
